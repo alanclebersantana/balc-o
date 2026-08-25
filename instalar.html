@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>Instalar — Nosso Balcão Publicações</title>
+<meta name="description" content="Instale o app Nosso Balcão Publicações no seu celular ou computador." />
+<link rel="manifest" href="manifest.json" />
+<meta name="theme-color" content="#8a3e13" />
+<link rel="icon" href="icons/favicon-32.png" sizes="32x32" />
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
+<style>
+  @import url("https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Manrope:wght@500;600;700;800&display=swap");
+
+  :root {
+    --acento: #c0561a;
+    --acento-forte: #8a3e13;
+    --acento-suave: #f6e6dd;
+    --fundo: #f1f1ef;
+    --cartao: #ffffff;
+    --texto: #262521;
+    --texto-suave: #57554e;
+    --texto-fraco: #86847a;
+    --borda: #d6d9d3;
+    --borda-suave: #e6e8e4;
+    --sombra-cor: 20, 20, 16;
+    --raio: 14px;
+    --raio-sm: 9px;
+    --sombra: 0 2px 10px rgba(var(--sombra-cor), 0.08);
+    --sombra-elevada: 0 10px 30px rgba(var(--sombra-cor), 0.2);
+    --fonte: "Manrope", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    --fonte-destaque: "Caveat", "Segoe Script", cursive;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --fundo: #1c1915;
+      --cartao: #26221c;
+      --texto: #f1ece3;
+      --texto-suave: #c9beac;
+      --texto-fraco: #948a79;
+      --borda: #3a3428;
+      --borda-suave: #2f2a22;
+      --sombra-cor: 0, 0, 0;
+      --acento: #e3966a;
+    }
+  }
+
+  * { box-sizing: border-box; }
+
+  /* O atributo [hidden] tem a mesma especificidade de uma classe (ex.: .botao),
+     e como as regras de classe vêm depois no arquivo, elas venceriam o [hidden]
+     do navegador e o elemento continuaria aparecendo. O !important aqui garante
+     que "hidden" sempre esconde de verdade, não importa qual classe o elemento tenha. */
+  [hidden] { display: none !important; }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: var(--fundo);
+    color: var(--texto);
+    font-family: var(--fonte);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  body {
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    padding: 32px 16px 60px;
+  }
+
+  main { width: 100%; max-width: 480px; }
+
+  .topo { text-align: center; margin-bottom: 26px; }
+  .logo-svg { display: block; margin: 0 auto 14px; border-radius: 18px; box-shadow: var(--sombra-elevada); }
+  h1 {
+    font-family: var(--fonte-destaque);
+    color: var(--acento);
+    font-size: 40px;
+    font-weight: 700;
+    margin: 0 0 4px;
+    line-height: 1;
+  }
+  .eyebrow {
+    text-transform: uppercase;
+    letter-spacing: 0.09em;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--texto-fraco);
+    margin: 0 0 2px;
+  }
+  .subtitulo {
+    color: var(--texto-suave);
+    font-size: 14.5px;
+    line-height: 1.5;
+    margin: 10px 0 0;
+  }
+
+  .cartao {
+    background: var(--cartao);
+    border: 1px solid var(--borda-suave);
+    border-radius: var(--raio);
+    box-shadow: var(--sombra);
+    padding: 20px;
+    margin-bottom: 18px;
+  }
+
+  .botao {
+    display: block;
+    width: 100%;
+    text-align: center;
+    text-decoration: none;
+    border: none;
+    border-radius: var(--raio-sm);
+    padding: 15px 18px;
+    font-family: inherit;
+    font-size: 16px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .botao-primario {
+    background: var(--acento-forte);
+    color: #fff;
+    box-shadow: var(--sombra);
+  }
+  .botao-primario:active { opacity: 0.9; }
+  .botao-secundario {
+    background: var(--acento-suave);
+    color: var(--acento-forte);
+    margin-top: 10px;
+  }
+
+  #aviso-instalado {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: var(--acento-suave);
+    color: var(--acento-forte);
+    border-radius: var(--raio-sm);
+    padding: 12px 14px;
+    font-size: 14px;
+    font-weight: 700;
+    margin-bottom: 18px;
+  }
+
+  .abas {
+    display: flex;
+    gap: 6px;
+    margin-bottom: 14px;
+    background: var(--fundo);
+    border: 1px solid var(--borda-suave);
+    border-radius: 999px;
+    padding: 4px;
+  }
+  .aba {
+    flex: 1;
+    text-align: center;
+    padding: 9px 6px;
+    border-radius: 999px;
+    font-size: 13.5px;
+    font-weight: 700;
+    color: var(--texto-suave);
+    background: transparent;
+    border: none;
+    font-family: inherit;
+    cursor: pointer;
+  }
+  .aba.ativa { background: var(--cartao); color: var(--acento-forte); box-shadow: var(--sombra); }
+
+  .passos { margin: 0; padding: 0; list-style: none; }
+  .passos li {
+    display: flex;
+    gap: 12px;
+    padding: 11px 0;
+    border-bottom: 1px solid var(--borda-suave);
+    font-size: 14.5px;
+    line-height: 1.5;
+  }
+  .passos li:last-child { border-bottom: none; }
+  .passos .numero {
+    flex-shrink: 0;
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: var(--acento-suave);
+    color: var(--acento-forte);
+    font-weight: 800;
+    font-size: 13px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .passos b { color: var(--texto); }
+  .passos .icone-inline {
+    display: inline-block;
+    vertical-align: -3px;
+    width: 16px;
+    height: 16px;
+  }
+
+  .painel-instrucoes[hidden] { display: none; }
+
+  h2.titulo-secao {
+    font-size: 15px;
+    margin: 0 0 12px;
+    color: var(--texto);
+  }
+
+  footer {
+    text-align: center;
+    color: var(--texto-fraco);
+    font-size: 12.5px;
+    margin-top: 8px;
+    line-height: 1.6;
+  }
+</style>
+</head>
+<body>
+<main>
+
+  <div class="topo">
+    <svg class="logo-svg" viewBox="0 0 512 512" width="76" height="76" role="img" aria-hidden="true">
+      <defs>
+        <linearGradient id="grad-instalar" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stop-color="#c0561a" />
+          <stop offset="1" stop-color="#8a3e13" />
+        </linearGradient>
+      </defs>
+      <rect width="512" height="512" rx="112" fill="url(#grad-instalar)" />
+      <g>
+        <rect x="126" y="330" width="260" height="34" rx="6" fill="#e7b23d" />
+        <rect x="140" y="296" width="232" height="34" rx="6" fill="#57b894" />
+        <rect x="154" y="262" width="204" height="34" rx="6" fill="#dd6b55" />
+      </g>
+      <g>
+        <rect x="150" y="120" width="212" height="150" rx="14" fill="#ffffff" />
+        <path d="M256 132 v138" stroke="#c9d7e0" stroke-width="4" />
+        <path d="M170 148 h72 M170 168 h72 M170 188 h56" stroke="#9fb4c2" stroke-width="7" stroke-linecap="round" />
+        <path d="M270 148 h72 M270 168 h72 M270 188 h56" stroke="#9fb4c2" stroke-width="7" stroke-linecap="round" />
+      </g>
+      <circle cx="372" cy="252" r="46" fill="#3fae76" stroke="#12405f" stroke-width="8" />
+      <path d="M352 253 l14 14 28 -30" fill="none" stroke="#ffffff" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" />
+    </svg>
+    <p class="eyebrow">Nosso Balcão</p>
+    <h1>Publicações</h1>
+    <p class="subtitulo">Controle de movimento mensal de publicações, com base no formulário S-28-T. Instale no seu celular para acessar como um aplicativo, com ícone próprio e funcionando offline.</p>
+  </div>
+
+  <div id="aviso-instalado" hidden>
+    <span>✅</span>
+    <span>Este app já está instalado neste aparelho.</span>
+  </div>
+
+  <div class="cartao">
+    <button id="btn-instalar-agora" class="botao botao-primario" hidden>Instalar agora</button>
+    <a id="btn-abrir-app" class="botao botao-primario" href="./index.html">Abrir o app</a>
+    <a id="btn-abrir-app-2" class="botao botao-secundario" href="./index.html" hidden>Já instalei — abrir o app</a>
+  </div>
+
+  <div class="cartao">
+    <h2 class="titulo-secao">Como instalar</h2>
+    <div class="abas" role="tablist">
+      <button class="aba" data-plataforma="android" type="button">Android</button>
+      <button class="aba" data-plataforma="ios" type="button">iPhone / iPad</button>
+      <button class="aba" data-plataforma="desktop" type="button">Computador</button>
+    </div>
+
+    <div class="painel-instrucoes" data-painel="android" hidden>
+      <ol class="passos">
+        <li><span class="numero">1</span><span>Abra este link no navegador <b>Chrome</b>.</span></li>
+        <li><span class="numero">2</span><span>Toque no botão <b>"Instalar agora"</b> acima. Se ele não aparecer, toque no menu <b>⋮</b> (três pontinhos, no canto superior) e escolha <b>"Instalar aplicativo"</b> ou <b>"Adicionar à tela inicial"</b>.</span></li>
+        <li><span class="numero">3</span><span>Confirme tocando em <b>"Instalar"</b>.</span></li>
+        <li><span class="numero">4</span><span>Pronto — o ícone <b>Nosso Balcão</b> aparece na tela inicial, como qualquer outro aplicativo.</span></li>
+      </ol>
+    </div>
+
+    <div class="painel-instrucoes" data-painel="ios" hidden>
+      <ol class="passos">
+        <li><span class="numero">1</span><span>Abra este link no navegador <b>Safari</b> (a instalação só funciona pelo Safari no iPhone/iPad, mesmo que você use outro navegador no dia a dia).</span></li>
+        <li><span class="numero">2</span><span>Toque no ícone de <b>Compartilhar</b> (o quadrado com uma seta para cima), na barra inferior (ou superior, em iPads).</span></li>
+        <li><span class="numero">3</span><span>Deslize a lista de opções e toque em <b>"Adicionar à Tela de Início"</b>.</span></li>
+        <li><span class="numero">4</span><span>Toque em <b>"Adicionar"</b> no canto superior direito.</span></li>
+        <li><span class="numero">5</span><span>Pronto — o ícone <b>Nosso Balcão</b> aparece na tela inicial.</span></li>
+      </ol>
+    </div>
+
+    <div class="painel-instrucoes" data-painel="desktop" hidden>
+      <ol class="passos">
+        <li><span class="numero">1</span><span>Abra este link no <b>Chrome</b> ou <b>Edge</b>.</span></li>
+        <li><span class="numero">2</span><span>Toque no botão <b>"Instalar agora"</b> acima, ou procure o ícone de instalação (um monitor com uma seta ⬇) do lado direito da barra de endereço.</span></li>
+        <li><span class="numero">3</span><span>Confirme clicando em <b>"Instalar"</b>.</span></li>
+        <li><span class="numero">4</span><span>Pronto — o app abre numa janela própria e fica disponível junto com os outros programas do computador.</span></li>
+      </ol>
+    </div>
+  </div>
+
+  <footer>
+    Depois de instalado, o app funciona offline e sincroniza sozinho quando a internet voltar.<br />
+    Já tem o app instalado? É só abrir o ícone dele direto — não precisa passar por esta página de novo.
+  </footer>
+
+</main>
+
+<script>
+  (function () {
+    var abas = document.querySelectorAll(".aba");
+    var paineis = document.querySelectorAll(".painel-instrucoes");
+
+    function mostrarPlataforma(id) {
+      abas.forEach(function (a) { a.classList.toggle("ativa", a.dataset.plataforma === id); });
+      paineis.forEach(function (p) { p.hidden = p.dataset.painel !== id; });
+    }
+
+    abas.forEach(function (a) {
+      a.addEventListener("click", function () { mostrarPlataforma(a.dataset.plataforma); });
+    });
+
+    // Detecta a plataforma automaticamente pra já abrir na aba certa.
+    var ua = navigator.userAgent || "";
+    var plataformaInicial = "desktop";
+    if (/iPhone|iPad|iPod/i.test(ua)) plataformaInicial = "ios";
+    else if (/Android/i.test(ua)) plataformaInicial = "android";
+    mostrarPlataforma(plataformaInicial);
+
+    // Todo o estado dos botões vem de um lugar só (em vez de cada evento
+    // mexer nos elementos por conta própria) — evita telas inconsistentes
+    // se dois eventos chegarem em ordens diferentes.
+    var btnInstalar = document.getElementById("btn-instalar-agora");
+    var btnAbrir = document.getElementById("btn-abrir-app");
+    var avisoInstalado = document.getElementById("aviso-instalado");
+    var btnAbrir2 = document.getElementById("btn-abrir-app-2");
+
+    var estado = {
+      // Alguém abriu esta página pelo próprio ícone já instalado, por engano.
+      appAberto:
+        window.matchMedia("(display-mode: standalone)").matches ||
+        window.navigator.standalone === true,
+      // O navegador acabou de confirmar que a instalação foi concluída agora.
+      acabouDeInstalar: false,
+      // O navegador ofereceu o prompt nativo de instalação de um toque só.
+      promptDisponivel: null,
+    };
+
+    function atualizarBotoes() {
+      avisoInstalado.hidden = !estado.appAberto;
+      btnAbrir2.hidden = !estado.appAberto;
+
+      if (estado.acabouDeInstalar) {
+        btnInstalar.hidden = true;
+        btnAbrir.hidden = false;
+        btnAbrir.textContent = "Abrir o app instalado";
+        return;
+      }
+      btnInstalar.hidden = !estado.promptDisponivel;
+      btnAbrir.hidden = !!estado.promptDisponivel;
+    }
+    atualizarBotoes();
+
+    // No Android/Chrome/Edge, captura o prompt nativo de instalação pra
+    // trocar o botão "Abrir o app" por um "Instalar agora" que funciona
+    // com um toque só, sem precisar catar o menu do navegador.
+    window.addEventListener("beforeinstallprompt", function (ev) {
+      ev.preventDefault();
+      estado.promptDisponivel = ev;
+      atualizarBotoes();
+    });
+
+    btnInstalar.addEventListener("click", function () {
+      if (!estado.promptDisponivel) return;
+      var prompt = estado.promptDisponivel;
+      estado.promptDisponivel = null;
+      prompt.prompt();
+      prompt.userChoice.finally(atualizarBotoes);
+    });
+
+    window.addEventListener("appinstalled", function () {
+      estado.promptDisponivel = null;
+      estado.acabouDeInstalar = true;
+      atualizarBotoes();
+    });
+
+    // Registra o service worker aqui também (mesmo arquivo do app) — é o
+    // que faz o navegador considerar esta origem "instalável" e liberar o
+    // prompt automático de instalação já nesta página.
+    if ("serviceWorker" in navigator) {
+      navigator.serviceWorker.register("./service-worker.js").catch(function () {});
+    }
+  })();
+</script>
+</body>
+</html>
