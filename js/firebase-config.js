@@ -7,11 +7,11 @@
    Console do Firebase → Configurações do projeto → Seus apps → Config
    ========================================================================== */
 
-const FIREBASE_CONFIG = {
+const firebaseConfig = {
   apiKey: "AIzaSyBT8QTChpEToearfly_Z88EAwwi8F1OsxU",
   authDomain: "nosso-balcao.firebaseapp.com",
   projectId: "nosso-balcao",
   storageBucket: "nosso-balcao.firebasestorage.app",
   messagingSenderId: "813858650292",
-  appId: "1:813858650292:web:a83fa0887db85a4af87fe1",
+  appId: "1:813858650292:web:5fbeda078d6013c8f87fe1"
 };
