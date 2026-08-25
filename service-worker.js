@@ -2,7 +2,7 @@
    Service Worker — cache do "app shell" para uso offline e instalação
    ========================================================================== */
 
-const VERSAO_CACHE = "publicacoes-v9";
+const VERSAO_CACHE = "publicacoes-v10";
 
 const ARQUIVOS_ESSENCIAIS = [
   "./",
