@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>Nosso Balcão Publicações</title>
+<meta name="description" content="Controle de movimento mensal de publicações (S-28-T) com cálculo automático de estoque, entrada e saída." />
+
+<meta name="theme-color" content="#9c5320" id="meta-theme-color" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<meta name="apple-mobile-web-app-title" content="Nosso Balcão" />
+
+<link rel="manifest" href="manifest.json" />
+<link rel="icon" href="icons/favicon-32.png" sizes="32x32" />
+<link rel="icon" href="icons/icon-192.png" sizes="192x192" />
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
+
+<link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+
+<!-- ============================================================ -->
+<!-- Tela de login (e-mail e senha) — só aparece quando o app      -->
+<!-- está configurado com Firebase                                 -->
+<!-- ============================================================ -->
+<div id="tela-login" class="overlay" hidden>
+  <div class="cartao-setup">
+    <div class="logo-setup">
+      <svg class="logo-svg" viewBox="0 0 512 512" width="56" height="56" role="img" aria-hidden="true">
+        <defs>
+          <linearGradient id="grad-login" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" style="stop-color:var(--acento)" />
+            <stop offset="1" style="stop-color:var(--acento-forte)" />
+          </linearGradient>
+        </defs>
+        <rect width="512" height="512" rx="112" fill="url(#grad-login)" />
+        <g>
+          <rect x="126" y="330" width="260" height="34" rx="6" fill="#e7b23d" />
+          <rect x="140" y="296" width="232" height="34" rx="6" fill="#57b894" />
+          <rect x="154" y="262" width="204" height="34" rx="6" fill="#dd6b55" />
+        </g>
+        <g>
+          <rect x="150" y="120" width="212" height="150" rx="14" fill="#ffffff" />
+          <path d="M256 132 v138" stroke="#c9d7e0" stroke-width="4" />
+          <path d="M170 148 h72 M170 168 h72 M170 188 h56" stroke="#9fb4c2" stroke-width="7" stroke-linecap="round" />
+          <path d="M270 148 h72 M270 168 h72 M270 188 h56" stroke="#9fb4c2" stroke-width="7" stroke-linecap="round" />
+        </g>
+        <circle cx="372" cy="252" r="46" fill="#3fae76" stroke="#12405f" stroke-width="8" />
+        <path d="M352 253 l14 14 28 -30" fill="none" stroke="#ffffff" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" />
+      </svg>
+      <h1 id="login-titulo-modo">Entrar na conta</h1>
+    </div>
+    <p class="subtitulo">Entre com seu e-mail e senha para acessar os dados da congregação. Depois de logar, você pode editar mesmo offline — o app sincroniza sozinho assim que a internet voltar.</p>
+
+    <form id="form-login">
+      <label for="login-email">E-mail</label>
+      <input id="login-email" type="email" inputmode="email" autocomplete="email" placeholder="voce@exemplo.com" required />
+
+      <label for="login-senha">Senha</label>
+      <input id="login-senha" type="password" autocomplete="current-password" placeholder="Sua senha" required minlength="6" />
+
+      <button type="submit" id="btn-login-enviar" class="botao botao-primario botao-bloco">Entrar</button>
+    </form>
+    <p id="login-erro" class="erro" hidden></p>
+
+    <div class="linha-login-links">
+      <a href="#" id="link-alternar-login" class="link-secundario">Não tem conta? Criar uma</a>
+      <a href="#" id="link-esqueci-senha" class="link-secundario">Esqueci minha senha</a>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================================ -->
+<!-- Tela de configuração inicial (código da congregação)          -->
+<!-- ============================================================ -->
+<div id="tela-setup" class="overlay" hidden>
+  <div class="cartao-setup">
+    <div class="logo-setup">
+      <svg class="logo-svg" viewBox="0 0 512 512" width="56" height="56" role="img" aria-hidden="true">
+        <defs>
+          <linearGradient id="grad-setup" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" style="stop-color:var(--acento)" />
+            <stop offset="1" style="stop-color:var(--acento-forte)" />
+          </linearGradient>
+        </defs>
+        <rect width="512" height="512" rx="112" fill="url(#grad-setup)" />
+        <g>
+          <rect x="126" y="330" width="260" height="34" rx="6" fill="#e7b23d" />
+          <rect x="140" y="296" width="232" height="34" rx="6" fill="#57b894" />
+          <rect x="154" y="262" width="204" height="34" rx="6" fill="#dd6b55" />
+        </g>
+        <g>
+          <rect x="150" y="120" width="212" height="150" rx="14" fill="#ffffff" />
+          <path d="M256 132 v138" stroke="#c9d7e0" stroke-width="4" />
+          <path d="M170 148 h72 M170 168 h72 M170 188 h56" stroke="#9fb4c2" stroke-width="7" stroke-linecap="round" />
+          <path d="M270 148 h72 M270 168 h72 M270 188 h56" stroke="#9fb4c2" stroke-width="7" stroke-linecap="round" />
+        </g>
+        <circle cx="372" cy="252" r="46" fill="#3fae76" stroke="#12405f" stroke-width="8" />
+        <path d="M352 253 l14 14 28 -30" fill="none" stroke="#ffffff" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" />
+      </svg>
+      <h1>Nosso Balcão Publicações</h1>
+    </div>
+    <p class="subtitulo">Controle de movimento mensal de publicações, com base no formulário S-28-T.</p>
+
+    <form id="form-setup">
+      <label for="input-codigo">Código da congregação</label>
+      <input id="input-codigo" type="text" inputmode="text" autocomplete="off" autocapitalize="off"
+             placeholder="ex.: jardim-esperanca-pt" required />
+      <p class="ajuda">Combine este código com as outras pessoas que vão lançar dados. Quem usar o mesmo código compartilha o mesmo estoque, em tempo real.</p>
+
+      <div id="bloco-nova-congregacao" hidden>
+        <label for="input-nome">Nome da congregação</label>
+        <input id="input-nome" type="text" placeholder="ex.: Congregação Jardim Esperança" />
+
+        <label for="input-ciclo">Este formulário começa em</label>
+        <select id="input-ciclo">
+          <option value="setembro">Setembro (1ª metade do ano de serviço)</option>
+          <option value="marco">Março (2ª metade do ano de serviço)</option>
+        </select>
+
+        <label for="input-ano">Ano de serviço</label>
+        <input id="input-ano" type="text" placeholder="ex.: 2026" />
+      </div>
+
+      <button type="submit" id="btn-entrar" class="botao botao-primario botao-bloco">Entrar</button>
+    </form>
+    <p id="setup-erro" class="erro" hidden></p>
+    <p class="rodape-setup">Os dados ficam salvos com segurança e sincronizam automaticamente entre os dispositivos que usarem o mesmo código.</p>
+  </div>
+</div>
+
+<!-- ============================================================ -->
+<!-- Aplicativo principal                                          -->
+<!-- ============================================================ -->
+<div id="app" hidden>
+
+  <header class="topo">
+    <div class="topo-linha">
+      <div class="marca">
+        <svg class="logo-svg" viewBox="0 0 512 512" width="34" height="34" role="img" aria-hidden="true">
+          <defs>
+            <linearGradient id="grad-marca" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" style="stop-color:var(--acento)" />
+              <stop offset="1" style="stop-color:var(--acento-forte)" />
+            </linearGradient>
+          </defs>
+          <rect width="512" height="512" rx="112" fill="url(#grad-marca)" />
+          <g>
+            <rect x="126" y="330" width="260" height="34" rx="6" fill="#e7b23d" />
+            <rect x="140" y="296" width="232" height="34" rx="6" fill="#57b894" />
+            <rect x="154" y="262" width="204" height="34" rx="6" fill="#dd6b55" />
+          </g>
+          <g>
+            <rect x="150" y="120" width="212" height="150" rx="14" fill="#ffffff" />
+            <path d="M256 132 v138" stroke="#c9d7e0" stroke-width="4" />
+            <path d="M170 148 h72 M170 168 h72 M170 188 h56" stroke="#9fb4c2" stroke-width="7" stroke-linecap="round" />
+            <path d="M270 148 h72 M270 168 h72 M270 188 h56" stroke="#9fb4c2" stroke-width="7" stroke-linecap="round" />
+          </g>
+          <circle cx="372" cy="252" r="46" fill="#3fae76" stroke="#12405f" stroke-width="8" />
+          <path d="M352 253 l14 14 28 -30" fill="none" stroke="#ffffff" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
+        <div class="marca-texto">
+          <span class="marca-eyebrow">Nosso Balcão</span>
+          <span class="marca-nome">Publicações</span>
+          <span class="marca-sub" id="nome-congregacao">—</span>
+        </div>
+      </div>
+
+      <div class="topo-acoes">
+        <button id="btn-instalar" class="chip chip-acao" hidden title="Instalar aplicativo">
+          <svg viewBox="0 0 24 24" width="16" height="16"><path fill="currentColor" d="M12 3v10.6l3.3-3.3 1.4 1.4L12 17.4l-4.7-4.7 1.4-1.4 3.3 3.3V3h2zM5 19h14v2H5z"/></svg>
+          Instalar
+        </button>
+        <button id="status-sync" class="chip chip-status" title="Estado da sincronização">
+          <span class="ponto"></span><span id="status-texto">conectando…</span>
+        </button>
+        <button id="btn-tema" class="botao-icone" title="Alternar modo escuro" aria-pressed="false">
+          <svg id="icone-tema-lua" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"/>
+          </svg>
+          <svg id="icone-tema-sol" viewBox="0 0 24 24" width="19" height="19" hidden fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+            <circle cx="12" cy="12" r="4.2" fill="currentColor" stroke="none"/>
+            <path d="M12 2.5v2.2M12 19.3v2.2M4.2 4.2l1.6 1.6M18.2 18.2l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.2 19.8l1.6-1.6M18.2 5.8l1.6-1.6"/>
+          </svg>
+        </button>
+        <button id="btn-config" class="botao-icone" title="Configurações">
+          <svg viewBox="0 0 24 24" width="20" height="20"><path fill="currentColor" d="M19.4 13a7.5 7.5 0 000-2l2-1.6-2-3.4-2.4 1a7.6 7.6 0 00-1.7-1L15 3h-6l-.3 2.7a7.6 7.6 0 00-1.7 1l-2.4-1-2 3.4L4.6 11a7.5 7.5 0 000 2l-2 1.6 2 3.4 2.4-1a7.6 7.6 0 001.7 1L9 21h6l.3-2.7a7.6 7.6 0 001.7-1l2.4 1 2-3.4-2-1.6zM12 15.5A3.5 3.5 0 1112 8.5a3.5 3.5 0 010 7z"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <nav class="abas">
+      <button class="aba ativa" data-aba="lancamento">Lançamento do mês</button>
+      <button class="aba" data-aba="visaogeral">Visão geral</button>
+    </nav>
+  </header>
+
+  <!-- ------------------ Barra de controle (lançamento) ------------------ -->
+  <div class="barra-controle" id="barra-lancamento">
+    <div class="controle-grupo">
+      <label>Ciclo</label>
+      <select id="sel-ciclo">
+        <option value="setembro">Set. – Fev.</option>
+        <option value="marco">Mar. – Ago.</option>
+      </select>
+    </div>
+    <div class="controle-grupo">
+      <label>Mês em edição</label>
+      <select id="sel-mes"></select>
+    </div>
+    <div class="controle-grupo controle-busca">
+      <label for="input-busca">Buscar</label>
+      <input id="input-busca" type="search" placeholder="Nome, sigla ou código do item…" />
+    </div>
+  </div>
+
+  <!-- ------------------ Conteúdo: lançamento por item ------------------ -->
+  <main id="conteudo-lancamento" class="conteudo">
+    <div id="resumo-mes" class="resumo-mes"></div>
+    <div id="categorias"></div>
+  </main>
+
+  <!-- ------------------ Conteúdo: visão geral (tabela) ------------------ -->
+  <main id="conteudo-visaogeral" class="conteudo" hidden>
+    <div class="visaogeral-cabecalho">
+      <div>
+        <h2>Visão geral — <span id="vg-ciclo-label"></span></h2>
+        <p id="vg-info" class="ajuda"></p>
+      </div>
+    </div>
+    <div class="tabela-scroll">
+      <table id="tabela-visaogeral" class="tabela-vg"></table>
+    </div>
+  </main>
+
+  <button id="btn-exportar" class="fab" title="Exportar PDF preenchido">
+    <svg viewBox="0 0 24 24" width="22" height="22"><path fill="currentColor" d="M6 2h9l5 5v13a2 2 0 01-2 2H6a2 2 0 01-2-2V4a2 2 0 012-2zm8 1.5V8h4.5L14 3.5zM8 13h8v1.5H8V13zm0 3h8v1.5H8V16zm0-6h4v1.5H8V10z"/></svg>
+    <span>Exportar PDF</span>
+  </button>
+</div>
+
+<!-- ============================================================ -->
+<!-- Modal de configurações                                        -->
+<!-- ============================================================ -->
+<div id="modal-config" class="overlay" hidden>
+  <div class="cartao-modal">
+    <div class="cartao-modal-topo">
+      <h2>Configurações</h2>
+      <button id="fechar-config" class="botao-icone" aria-label="Fechar">
+        <svg viewBox="0 0 24 24" width="20" height="20"><path fill="currentColor" d="M6.4 4.9L4.9 6.4 10.6 12l-5.7 5.6 1.5 1.5L12 13.4l5.6 5.7 1.5-1.5L13.4 12l5.7-5.6-1.5-1.5L12 10.6z"/></svg>
+      </button>
+    </div>
+
+    <div class="campo">
+      <label>Código da congregação</label>
+      <div class="linha-copia">
+        <input id="cfg-codigo" type="text" readonly />
+        <button id="cfg-copiar" class="botao botao-secundario">Copiar</button>
+      </div>
+      <p class="ajuda">Compartilhe este código com quem também vai lançar dados — todos verão as mesmas informações, em tempo real.</p>
+    </div>
+
+    <div class="campo">
+      <label for="cfg-nome">Nome da congregação</label>
+      <input id="cfg-nome" type="text" />
+    </div>
+
+    <div class="campo">
+      <label for="cfg-ano">Ano de serviço</label>
+      <input id="cfg-ano" type="text" />
+    </div>
+
+    <div class="campo">
+      <button id="cfg-salvar" class="botao botao-primario botao-bloco">Salvar alterações</button>
+    </div>
+
+    <hr />
+
+    <p class="secao-titulo">Aparência</p>
+
+    <div class="campo">
+      <label>Cor do app</label>
+      <div id="grade-paletas" class="grade-paletas"></div>
+    </div>
+
+    <div class="campo linha-opcao">
+      <label for="chk-tema-escuro" style="margin:0;">Modo escuro</label>
+      <label class="interruptor">
+        <input type="checkbox" id="chk-tema-escuro" />
+        <span class="trilho"></span>
+      </label>
+    </div>
+
+    <div class="campo linha-opcao">
+      <label style="margin:0;">Tamanho da fonte</label>
+      <div class="seletor-escala">
+        <button type="button" id="escala-menos" aria-label="Diminuir fonte">A−</button>
+        <span id="rotulo-escala">100%</span>
+        <button type="button" id="escala-mais" aria-label="Aumentar fonte">A+</button>
+      </div>
+    </div>
+
+    <hr />
+
+    <p class="secao-titulo">Publicações</p>
+
+    <div class="campo">
+      <button id="cfg-abrir-importar" class="botao botao-secundario botao-bloco">Atualizar / importar lista de publicações</button>
+    </div>
+
+    <hr />
+
+    <div class="campo">
+      <button id="cfg-trocar" class="botao botao-secundario botao-bloco">Sair / trocar de congregação</button>
+    </div>
+
+    <div id="cfg-secao-conta" hidden>
+      <hr />
+      <p class="secao-titulo">Conta</p>
+      <div class="campo">
+        <label>Logado como</label>
+        <input id="cfg-email-conta" type="text" readonly />
+      </div>
+      <div class="campo">
+        <button id="cfg-sair-conta" class="botao botao-perigo botao-bloco">Sair da conta</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================================ -->
+<!-- Modal de detalhe (cartões do resumo do mês)                   -->
+<!-- ============================================================ -->
+<div id="modal-detalhe" class="overlay" hidden>
+  <div class="cartao-modal">
+    <div class="cartao-modal-topo">
+      <h2 id="detalhe-titulo">Detalhes</h2>
+      <button id="fechar-detalhe" class="botao-icone" aria-label="Fechar">
+        <svg viewBox="0 0 24 24" width="20" height="20"><path fill="currentColor" d="M6.4 4.9L4.9 6.4 10.6 12l-5.7 5.6 1.5 1.5L12 13.4l5.6 5.7 1.5-1.5L13.4 12l5.7-5.6-1.5-1.5L12 10.6z"/></svg>
+      </button>
+    </div>
+    <p id="detalhe-intro" class="detalhe-intro"></p>
+    <div id="detalhe-lista" class="lista-detalhe"></div>
+  </div>
+</div>
+
+<!-- ============================================================ -->
+<!-- Modal de publicação personalizada (adicionar / editar)        -->
+<!-- ============================================================ -->
+<div id="modal-item" class="overlay" hidden>
+  <div class="cartao-modal">
+    <div class="cartao-modal-topo">
+      <h2>Adicionar publicação</h2>
+      <button id="fechar-item" class="botao-icone" aria-label="Fechar">
+        <svg viewBox="0 0 24 24" width="20" height="20"><path fill="currentColor" d="M6.4 4.9L4.9 6.4 10.6 12l-5.7 5.6 1.5 1.5L12 13.4l5.6 5.7 1.5-1.5L13.4 12l5.7-5.6-1.5-1.5L12 10.6z"/></svg>
+      </button>
+    </div>
+    <form id="form-item">
+      <div class="campo">
+        <label for="item-titulo">Nome da publicação</label>
+        <input id="item-titulo" type="text" required placeholder="ex.: Convite especial de outubro" />
+      </div>
+      <div class="campo">
+        <label for="item-categoria">Categoria</label>
+        <select id="item-categoria"></select>
+      </div>
+      <div class="campo">
+        <label for="item-sigla">Sigla ou código (opcional)</label>
+        <input id="item-sigla" type="text" placeholder="ex.: co-out" />
+      </div>
+      <p class="ajuda">Essa publicação passa a aparecer na categoria escolhida para todo mundo que usar este código de congregação, e também entra na exportação em PDF.</p>
+      <div class="linha-botoes">
+        <button type="submit" class="botao botao-primario">Adicionar</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- ============================================================ -->
+<!-- Modal de importar / renovar lista de publicações               -->
+<!-- ============================================================ -->
+<div id="modal-importar" class="overlay" hidden>
+  <div class="cartao-modal largo">
+    <div class="cartao-modal-topo">
+      <h2>Atualizar lista de publicações</h2>
+      <button id="fechar-importar" class="botao-icone" aria-label="Fechar">
+        <svg viewBox="0 0 24 24" width="20" height="20"><path fill="currentColor" d="M6.4 4.9L4.9 6.4 10.6 12l-5.7 5.6 1.5 1.5L12 13.4l5.6 5.7 1.5-1.5L13.4 12l5.7-5.6-1.5-1.5L12 10.6z"/></svg>
+      </button>
+    </div>
+
+    <p class="secao-titulo">1. Exportar as publicações extras atuais</p>
+    <div class="campo">
+      <button id="btn-exportar-csv" class="botao botao-secundario botao-bloco">Baixar em CSV</button>
+    </div>
+
+    <hr />
+
+    <p class="secao-titulo">2. Importar publicações extras (CSV)</p>
+    <div class="campo">
+      <div class="zona-importar">
+        Escolha um arquivo .csv com as colunas <strong>categoria, titulo, sigla, codigo, kit</strong>
+        <br /><input type="file" id="input-importar-csv" accept=".csv,text/csv" />
+      </div>
+      <label style="margin-top:12px;">O que fazer com o que for importado?</label>
+      <select id="modo-importar">
+        <option value="somar">Somar às publicações extras já cadastradas</option>
+        <option value="substituir">Substituir todas as publicações extras cadastradas</option>
+      </select>
+      <div class="linha-botoes">
+        <button id="btn-importar-csv" class="botao botao-primario">Importar arquivo</button>
+      </div>
+    </div>
+
+    <hr />
+
+    <p class="secao-titulo">3. Atualizar catálogo oficial (revisão nova do S-28-T)</p>
+    <div class="campo">
+      <div class="zona-importar">
+        Escolha um arquivo .csv com as colunas <strong>categoria, titulo, sigla, codigo, kit</strong> — peça pro Claude gerar esse arquivo a partir do PDF novo
+        <br /><input type="file" id="input-importar-catalogo" accept=".csv,text/csv" />
+      </div>
+      <div class="linha-botoes">
+        <button id="btn-importar-catalogo" class="botao botao-primario">Atualizar catálogo oficial</button>
+      </div>
+    </div>
+
+    <hr />
+
+    <p class="secao-titulo">Restaurar</p>
+    <div class="campo">
+      <button id="btn-restaurar-catalogo" class="botao botao-perigo botao-bloco">Remover todas as publicações extras</button>
+    </div>
+    <div class="campo">
+      <button id="btn-restaurar-catalogo-oficial" class="botao botao-perigo botao-bloco" hidden>Restaurar catálogo oficial padrão</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast" class="toast" hidden></div>
+
+<script src="js/lib/firebase/firebase-app-compat.js"></script>
+<script src="js/lib/firebase/firebase-auth-compat.js"></script>
+<script src="js/lib/firebase/firebase-firestore-compat.js"></script>
+<script src="js/lib/jspdf.umd.min.js"></script>
+<script src="js/lib/jspdf.plugin.autotable.min.js"></script>
+
+<script src="js/firebase-config.js"></script>
+<script src="js/temas.js"></script>
+<script src="js/data.js"></script>
+<script src="js/sync.js"></script>
+<script src="js/export.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
